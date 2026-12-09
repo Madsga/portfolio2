@@ -57,7 +57,6 @@
   /* ---------- Orbit: the apps circle the portrait; scroll or swipe spins them ---------- */
   const portrait = $('[data-portrait]');
   const apps = $$('[data-app]');
-  const hint = $('[data-hint]');
   let angle = -2.2, vel = 0, hovering = 0, away = false;
   let geo = null;
   const measure = () => {
@@ -89,7 +88,6 @@
   const spin = d => {
     vel = Math.max(-.12, Math.min(.12, vel + d));
     if (reduced) angle += d * 4;
-    hint.classList.add('is-gone');
   };
   addEventListener('wheel', e => {
     if (away) return;
@@ -269,14 +267,14 @@
     if (['work', 'lab', 'contact'].includes(view)) return { view };
     return { view: '' };
   };
-  const dockFor = v => $(`[data-dock="${v === 'note' ? 'work' : v}"]`);
+  // The orbiting app a view belongs to: windows shrink back into it when they close.
+  const appFor = v => $(`[data-app="${v === 'note' ? 'work' : v}"] .app-icon`);
   let state = { view: '' };
 
   const apply = (next, first = false) => {
     const prev = state; state = next;
     away = next.view !== '';
     desktop.classList.toggle('is-away', away);
-    if (away) hint.classList.add('is-gone');
     if (!away) { hovering = 0; $$('.tip').forEach(t => t.classList.remove('is-on')); }
 
     // Folder: open for the folder and for a note (it stays behind the note).
@@ -291,21 +289,16 @@
         if (k === 'notes') showNote(next.slug);
         openWin(win, first ? null : origin);
       } else if (k !== want) {
-        const back = k === 'notes' ? files[CASES.findIndex(c => c.slug === prev.slug)]?.querySelector('.file-thumb') : dockFor(k);
-        closeWin(win, next.view === '' && k !== 'notes' ? dockFor(k) : back);
+        const back = k === 'notes' ? files[CASES.findIndex(c => c.slug === prev.slug)]?.querySelector('.file-thumb') : appFor(k);
+        closeWin(win, back);
       }
     }
     if (next.view === 'note') showNote(next.slug);
     if (next.view === 'note' && prev.view === 'note' && prev.slug !== next.slug) frame.focus();
 
-    // Dock and menu state.
-    $$('.dock-app').forEach(d => d.classList.toggle('is-open', d === dockFor(next.view) || (d.dataset.dock === 'work' && folderOn)));
+    // Menu state.
     $$('.menubar-item').forEach(a => a.getAttribute('href') === `#${next.view === 'note' ? 'work' : next.view}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-    const d = dockFor(next.view);
-    if (d && !first && prev.view !== next.view && !(prev.view === 'note' && next.view === 'work')) {
-      d.classList.remove('is-bounce'); void d.offsetWidth; d.classList.add('is-bounce');
-    }
-    if (!away && !first) { measure(); (origin && origin.closest?.('.app-btn, .dock-app, .menubar a') || document.body).focus?.({ preventScroll: true }); }
+    if (!away && !first) { measure(); (origin && origin.closest?.('.app-btn, .menubar a') || document.body).focus?.({ preventScroll: true }); }
     document.title = next.view === 'note' ? `${CASES.find(c => c.slug === next.slug).title}, Mads Buciek`
       : next.view === 'work' ? 'Selected work, Mads Buciek'
       : next.view === 'lab' ? 'Design lab, Mads Buciek'
@@ -318,6 +311,5 @@
     if (e.key !== 'Escape' || !away) return;
     location.hash = state.view === 'note' ? 'work' : '';
   });
-  $$('.dock-app').forEach(d => d.addEventListener('animationend', () => d.classList.remove('is-bounce')));
   apply(parse(), true);
 })();

@@ -27,7 +27,7 @@
 <body>
 
 <!-- One closed world: a macOS-style desktop. Every "page" is a window or a folder on it, opened by the
-     apps orbiting the portrait, the menu bar or the dock. The hash (#work, #work/<slug>, #lab, #contact)
+     apps orbiting the portrait or the menu bar. The hash (#work, #work/<slug>, #lab, #contact)
      keeps each state linkable and the Back button working. Logic: js/desktop.js -->
 
 <header class="menubar">
@@ -74,7 +74,6 @@
       </a>
     </li>
   </ul>
-  <p class="hint" data-hint aria-hidden="true">Scroll to spin</p>
 
   <!-- Selected work: a folder that throws its case files across the desktop. -->
   <section class="folder-stage" data-folder hidden aria-labelledby="folder-title">
@@ -146,12 +145,6 @@
     </form>
   </section>
 </main>
-
-<nav class="dock" aria-label="Dock">
-  <a class="dock-app" href="#work" data-dock="work" aria-label="Selected work"><span class="app-icon app-icon--light" aria-hidden="true">🖼️</span></a>
-  <a class="dock-app" href="#lab" data-dock="lab" aria-label="Design lab"><span class="app-icon app-icon--light" aria-hidden="true">🧪</span></a>
-  <a class="dock-app" href="#contact" data-dock="contact" aria-label="Contact me"><span class="app-icon app-icon--mail" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="12" width="34" height="24" rx="3.5" fill="#fff"/><path d="M8.5 14.5 24 26l15.5-11.5" fill="none" stroke="#1C7CF2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-</nav>
 
 <script src="js/desktop.js"></script>
 </body>
