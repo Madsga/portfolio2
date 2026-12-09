@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -20,249 +20,139 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/desktop.css">
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion')</script>
 </head>
-<body class="bg-home-bg font-display text-home-ink [--focus:var(--color-home-ink)]">
+<body>
 
-<!-- Header: inverted against what is behind it, so it reads volt on the cobalt and near-black on the name. Hidden on phones, where the name fills the top. -->
-<header class="absolute inset-x-0 top-0 z-20 hidden items-center justify-between px-gut py-[1.1rem] font-semibold text-volt-invert mix-blend-difference md:flex">
-  <a class="underline-offset-[.25em] hover:underline" href="#top">Mads Buciek</a>
-  <nav class="flex gap-7" aria-label="Main">
-    <a class="underline-offset-[.25em] hover:underline" href="#work">Work</a>
-    <a class="underline-offset-[.25em] hover:underline" href="work.html">All work</a>
-    <a class="underline-offset-[.25em] hover:underline" href="mailto:hello@madsbuciek.com">Say hello</a>
+<!-- One closed world: a macOS-style desktop. Every "page" is a window or a folder on it, opened by the
+     apps orbiting the portrait, the menu bar or the dock. The hash (#work, #work/<slug>, #lab, #contact)
+     keeps each state linkable and the Back button working. Logic: js/desktop.js -->
+
+<header class="menubar">
+  <nav class="menubar-left" aria-label="Main">
+    <img class="menubar-mark" src="favicon.svg" alt="" width="16" height="16">
+    <a class="menubar-name" href="#">Mads Buciek</a>
+    <a class="menubar-item" href="#work">Selected work</a>
+    <a class="menubar-item" href="#lab">Design lab</a>
+    <a class="menubar-item" href="#contact">Contact</a>
   </nav>
+  <time class="menubar-clock" data-clock></time>
 </header>
 
-<main id="top">
-  <!-- Hero: cobalt ground, the name full-bleed across the top, the tagline under it in volt, and the portrait
-       standing in front of the name's lower edge. Proportions follow the design: 65% as tall as it is wide,
-       within the screen. --name-h (the name's cap height) is set by the script at the bottom.
-       --top is where the portrait starts: on phones below the tagline, wider up into the name, so the name
-       runs slightly behind it. -->
-  <section class="sticky top-0 isolate h-[clamp(36rem,65vw,calc(100svh_-_2.5rem))] overflow-clip bg-hero-bg *:translate-y-[calc(var(--p,0)*-14%)] [--top:calc(var(--name-h,24.5vw)_+_8.5rem)] md:[--top:max(11.5vw,7rem)]" data-hero>
-    <!-- The name: letters swell under the pointer and a wave rolls through them at rest (js/text-pressure.js),
-         stretched tall and cropped at the top edge -->
-    <h1 class="pointer-events-none absolute inset-x-0 top-0 z-0 flex origin-top justify-between font-display leading-none whitespace-nowrap text-hero-name uppercase select-none" data-hero-name>Mads Buciek</h1>
+<main class="desktop" data-desktop>
+  <h1 class="sr-only">Mads Buciek, senior product designer</h1>
 
-    <!-- Portrait: in front of the name. Where the pointer moves, it turns into a volt dither (js/portrait-dither.js). -->
-    <div class="absolute bottom-0 left-[52%] z-1 aspect-[25/22] h-[calc(100%_-_var(--top))] max-w-[96%] -translate-x-1/2" data-portrait>
-      <img class="size-full object-contain object-bottom" src="img/portrait.webp" alt="Portrait of Mads Buciek" width="2000" height="1760">
+  <aside class="widget" aria-label="About">
+    <p class="widget-name">Mads Buciek</p>
+    <p class="widget-role">Senior product designer building solutions for scaling SaaS and enterprise software.</p>
+  </aside>
+
+  <div class="portrait" data-portrait>
+    <img src="img/portrait.webp" alt="Portrait of Mads Buciek" width="2000" height="1760">
+  </div>
+
+  <!-- The apps circle the portrait; scrolling or swiping spins them. -->
+  <ul class="orbit" data-orbit aria-label="Apps">
+    <li class="app" data-app="work">
+      <a class="app-btn" href="#work" aria-label="Selected work">
+        <span class="app-icon app-icon--light" aria-hidden="true">🖼️</span>
+        <span class="tip" aria-hidden="true"><span data-tip>Selected work</span></span>
+      </a>
+    </li>
+    <li class="app" data-app="lab">
+      <a class="app-btn" href="#lab" aria-label="Design lab">
+        <span class="app-icon app-icon--light" aria-hidden="true">🧪</span>
+        <span class="tip" aria-hidden="true"><span data-tip>Design lab</span></span>
+      </a>
+    </li>
+    <li class="app" data-app="contact">
+      <a class="app-btn" href="#contact" aria-label="Contact me">
+        <span class="app-icon app-icon--mail" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="12" width="34" height="24" rx="3.5" fill="#fff"/><path d="M8.5 14.5 24 26l15.5-11.5" fill="none" stroke="#1C7CF2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="tip" aria-hidden="true"><span data-tip>Contact me</span></span>
+      </a>
+    </li>
+  </ul>
+  <p class="hint" data-hint aria-hidden="true">Scroll to spin</p>
+
+  <!-- Selected work: a folder that throws its case files across the desktop. -->
+  <section class="folder-stage" data-folder hidden aria-labelledby="folder-title">
+    <div class="folder" aria-hidden="true">
+      <svg class="folder-back" viewBox="0 0 120 92"><path d="M6 10a6 6 0 0 1 6-6h30l8 9h58a6 6 0 0 1 6 6v61a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6Z" fill="#4E9FE8"/></svg>
+      <svg class="folder-front" viewBox="0 0 120 92"><defs><linearGradient id="ff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9DD1FB"/><stop offset="1" stop-color="#6DB5F2"/></linearGradient></defs><path d="M4 26a6 6 0 0 1 6-6h100a6 6 0 0 1 6 6v54a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6Z" fill="url(#ff)"/></svg>
     </div>
+    <div class="folder-label">
+      <h2 id="folder-title">Selected work</h2>
+      <a class="folder-close" href="#">Close folder</a>
+    </div>
+    <ul class="files" data-files aria-label="Cases"></ul>
+  </section>
 
-    <!-- Tagline: hover it and the words fall apart (js/falling-text.js). Not positioned, so the words fall against the section. -->
-    <div class="relative z-2 px-gut pt-[calc(var(--name-h,24.5vw)_+_max(2.2vw,1rem))]">
-      <p class="max-w-[23em] font-inter text-[clamp(1.125rem,1.65vw,2.1rem)] leading-[1.25] tracking-[-.035em] text-volt md:max-w-[min(23em,36vw)]" data-falling-text>Senior product designer designing solutions for scaling SaaS and enterprise software.</p>
+  <!-- Notes: a case study, opened from a file. -->
+  <section class="win win--notes" data-win="notes" role="dialog" aria-labelledby="notes-title" hidden>
+    <div class="win-bar" data-drag>
+      <div class="lights"><a class="light light--close" href="#work" aria-label="Close note"></a><span class="light light--min"></span><span class="light light--max"></span></div>
+      <p class="win-title" id="notes-title">Notes</p>
+    </div>
+    <div class="notes">
+      <nav class="notes-list" aria-label="Cases" data-notes-list></nav>
+      <div class="notes-page">
+        <iframe data-note-frame title="Case study"></iframe>
+      </div>
     </div>
   </section>
 
-  <!-- Work: the cases stack, starting with the hero. Each sticks to the top while the next slides over it;
-       the covered one drifts up and darkens (--p, set by the script at the bottom). -->
-  <section id="work" aria-labelledby="work-title" data-stack>
-    <h2 class="sr-only" id="work-title">Selected work</h2>
-
-    <a class="group sticky top-0 isolate grid overflow-hidden *:translate-y-[calc(var(--p,0)*-14%)] after:pointer-events-none after:absolute after:inset-0 after:z-10 after:bg-black after:opacity-[calc(var(--p,0)*.55)] after:content-[''] bg-ddl-band font-manrope text-white md:min-h-[clamp(26rem,48vw,40rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" href="design-debt-ledger.html">
-      <div class="flex flex-col justify-between gap-8 px-gut py-[clamp(2rem,5vw,4.5rem)]">
-        <span class="flex items-start gap-3 text-[1.25rem] font-bold tracking-[-.01em]"><svg class="mt-0.5 size-8 flex-none" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#0E7470"/><path d="M9 11h14M9 16h9M9 21h5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><span>Design Debt Ledger<small class="block text-note font-medium text-ddl-mint">Design debt planning, web app concept</small></span></span>
-        <div>
-          <h3 class="max-w-[14ch] text-[clamp(2.25rem,5vw,4.5rem)] leading-none font-extrabold tracking-[-.04em]">Design debt, priced for the roadmap.</h3>
-          <p class="mt-5 max-w-[26rem] text-[1.125rem]/[1.45] text-ddl-foam">Logging design problems with evidence and ranking them into a one-page case a product manager can fund within the team’s capacity.</p>
-          <div class="mt-7 max-w-[26rem]" aria-hidden="true">
-            <div class="flex justify-between text-note font-semibold"><span class="text-ddl-mint">Picked for Q1</span><span>5 of 8 sprint-weeks</span></div>
-            <div class="mt-2 h-2.5 rounded-full bg-white/15"><div class="h-full w-[62.5%] rounded-full bg-ddl-mint"></div></div>
-          </div>
+  <!-- Finder: the design lab. -->
+  <section class="win win--finder" data-win="lab" role="dialog" aria-labelledby="lab-title" hidden>
+    <div class="win-bar" data-drag>
+      <div class="lights"><a class="light light--close" href="#" aria-label="Close Design lab"></a><span class="light light--min"></span><span class="light light--max"></span></div>
+      <p class="win-title" id="lab-title">Design lab</p>
+    </div>
+    <div class="finder">
+      <nav class="finder-side" aria-label="Favorites">
+        <p>Favorites</p>
+        <a href="#lab" aria-current="page"><span aria-hidden="true">🧪</span> Design lab</a>
+        <a href="#work"><span aria-hidden="true">🖼️</span> Selected work</a>
+        <a href="#contact"><span aria-hidden="true">✉️</span> Contact</a>
+      </nav>
+      <div class="finder-main" data-lab>
+        <!-- Lab entries are rendered from LAB in js/desktop.js. With none, this empty state shows. -->
+        <div class="empty" data-lab-empty>
+          <span class="empty-icon" aria-hidden="true">🧪</span>
+          <p class="empty-title">The lab is being set up</p>
+          <p>Hobby projects, experiments and side builds will land here.</p>
+          <a class="btn" href="#work">Open Selected work</a>
         </div>
       </div>
-      <div class="relative h-76 md:h-auto" aria-hidden="true">
-        <img class="absolute top-[12%] left-[6%] w-[125%] max-w-none rounded-2xl shadow-[0_30px_70px_rgba(0,0,0,.3)] transition-transform duration-600 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:-translate-x-[4%]" src="img/ddl/planning.jpg" alt="" loading="lazy">
-      </div>
-    </a>
-
-    <a class="group sticky top-0 isolate grid overflow-hidden *:translate-y-[calc(var(--p,0)*-14%)] after:pointer-events-none after:absolute after:inset-0 after:z-10 after:bg-black after:opacity-[calc(var(--p,0)*.55)] after:content-[''] bg-look-bg font-inter tracking-[-.02em] text-look-ink md:min-h-[clamp(26rem,48vw,40rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" href="second-look.html">
-      <div class="flex flex-col justify-between gap-8 px-gut py-[clamp(2rem,5vw,4.5rem)]">
-        <span class="text-[1.25rem] font-bold tracking-[-.04em]">second look<small class="block text-note font-normal tracking-normal text-look-muted">AI returns supervision, web app concept</small></span>
-        <div>
-          <h3 class="max-w-[12ch] text-[clamp(2.25rem,5vw,4.5rem)] leading-none font-bold tracking-[-.055em]">48 decisions. Four need a human.</h3>
-          <p class="mt-5 max-w-[26rem] text-[1.125rem]/[1.45] text-look-body">Supervising an AI agent that decides returns: review by exception, approve the routine as a group, and give a reason to overrule it.</p>
-          <div class="mt-7 grid max-w-[26rem] grid-cols-[repeat(16,minmax(0,1fr))] gap-[2px]" aria-hidden="true"><i class="aspect-square bg-look-high"></i><i class="aspect-square bg-look-high"></i><i class="aspect-square bg-look-high"></i><i class="aspect-square bg-look-high"></i><i class="aspect-square bg-look-medium"></i><i class="aspect-square bg-look-medium"></i><i class="aspect-square bg-look-medium"></i><i class="aspect-square bg-look-medium"></i><i class="aspect-square bg-look-medium"></i><i class="aspect-square bg-look-medium"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low"></i><i class="aspect-square bg-look-low outline-2 -outline-offset-2 outline-look-ink"></i><i class="aspect-square bg-look-low outline-2 -outline-offset-2 outline-look-ink"></i><i class="aspect-square bg-look-low outline-2 -outline-offset-2 outline-look-ink"></i></div>
-        </div>
-      </div>
-      <div class="relative h-76 md:h-auto" aria-hidden="true">
-        <img class="absolute top-[12%] left-[6%] w-[125%] max-w-none shadow-[0_30px_70px_rgba(0,0,0,.2)] transition-transform duration-600 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:-translate-x-[4%]" src="img/secondlook/queue.jpg" alt="" loading="lazy">
-      </div>
-    </a>
-
-    <a class="group sticky top-0 isolate grid overflow-hidden *:translate-y-[calc(var(--p,0)*-14%)] after:pointer-events-none after:absolute after:inset-0 after:z-10 after:bg-black after:opacity-[calc(var(--p,0)*.55)] after:content-[''] bg-steady-bg font-manrope text-steady-ink md:min-h-[clamp(26rem,48vw,40rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" href="steady.html">
-      <div class="flex flex-col justify-between gap-8 px-gut py-[clamp(2rem,5vw,4.5rem)]">
-        <span class="text-[1.25rem] font-extrabold tracking-[-.01em]">steady<small class="block text-note font-medium text-steady-muted">Training app, iOS concept</small></span>
-        <div>
-          <h3 class="max-w-[11ch] text-[clamp(2.25rem,5vw,4.5rem)] leading-[1.02] font-extrabold tracking-[-.035em]">Training that fits your week</h3>
-          <p class="mt-5 max-w-[26rem] text-[1.125rem]/[1.45] text-steady-body">A weekly plan that bends around energy, calendar and family, and counts consistency instead of streaks.</p>
-          <div class="mt-7 flex max-w-[26rem] gap-[6px]" aria-hidden="true"><i class="aspect-square flex-1 rounded-full bg-steady-sage"></i><i class="aspect-square flex-1 rounded-full bg-steady-sage"></i><i class="aspect-square flex-1 rounded-full bg-[linear-gradient(90deg,var(--color-steady-sage)_50%,transparent_50%)] outline-2 -outline-offset-2 outline-steady-sage"></i><i class="aspect-square flex-1 rounded-full bg-steady-sage"></i><i class="aspect-square flex-1 rounded-full outline-2 -outline-offset-2 outline-dashed outline-steady-track"></i><i class="aspect-square flex-1 rounded-full outline-2 -outline-offset-2 outline-dashed outline-steady-track"></i><i class="aspect-square flex-1 rounded-full bg-steady-sage"></i><i class="aspect-square flex-1 rounded-full bg-steady-track"></i><i class="aspect-square flex-1 rounded-full bg-steady-sage"></i><i class="aspect-square flex-1 rounded-full bg-steady-sage"></i><i class="aspect-square flex-1 rounded-full bg-steady-sage"></i><i class="aspect-square flex-1 rounded-full outline-2 -outline-offset-2 outline-steady-sky"></i></div>
-        </div>
-      </div>
-      <div class="relative h-96 md:h-auto *:absolute *:w-[34%] *:drop-shadow-[0_30px_50px_rgba(0,0,0,.55)] *:transition-transform *:duration-600 *:ease-[cubic-bezier(.2,.8,.2,1)]" aria-hidden="true">
-        <img class="top-[10%] left-[14%] group-hover:-translate-y-[4%]" src="img/steady/08-today.png" alt="" loading="lazy">
-        <img class="top-[22%] left-[54%] group-hover:-translate-y-[9%]" src="img/steady/14-welcome-back.png" alt="" loading="lazy">
-      </div>
-    </a>
-
-    <a class="group sticky top-0 isolate grid overflow-hidden *:translate-y-[calc(var(--p,0)*-14%)] after:pointer-events-none after:absolute after:inset-0 after:z-10 after:bg-black after:opacity-[calc(var(--p,0)*.55)] after:content-[''] bg-pulse-bg font-plex text-pulse-ink md:min-h-[clamp(26rem,48vw,40rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" href="pulse.html">
-      <div class="flex flex-col justify-between gap-8 px-gut py-[clamp(2rem,5vw,4.5rem)]">
-        <span class="font-semibold">Pulse<small class="block text-note font-normal text-pulse-muted">Design system health, SaaS concept</small></span>
-        <div>
-          <h3 class="max-w-[11ch] text-[clamp(2.25rem,5vw,4.5rem)] leading-none font-medium tracking-[-.04em]">Prove your design system is worth it</h3>
-          <p class="mt-5 max-w-[26rem] text-[1.125rem]/[1.45] text-pulse-muted">One view of where the system is used, where Figma, Storybook and code drift apart, and what it saves.</p>
-          <div class="mt-7 flex h-10 max-w-[26rem] items-end gap-[2px]" aria-hidden="true"><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 bg-pulse-steel"></i><i class="h-[40%] flex-1 outline -outline-offset-1 outline-pulse-steel"></i><i class="h-[40%] flex-1 outline -outline-offset-1 outline-pulse-steel"></i><i class="h-[40%] flex-1 outline -outline-offset-1 outline-pulse-steel"></i><i class="h-[40%] flex-1 outline -outline-offset-1 outline-pulse-steel"></i><i class="h-[40%] flex-1 outline -outline-offset-1 outline-pulse-steel"></i><i class="h-[40%] flex-1 outline -outline-offset-1 outline-pulse-steel"></i><i class="h-[40%] flex-1 outline -outline-offset-1 outline-pulse-steel"></i><i class="h-[40%] flex-1 outline -outline-offset-1 outline-pulse-steel"></i><i class="flex-1 bg-pulse-peach" style="height:42%"></i><i class="flex-1 bg-pulse-peach" style="height:46%"></i><i class="flex-1 bg-pulse-peach" style="height:50%"></i><i class="flex-1 bg-pulse-peach" style="height:55%"></i><i class="flex-1 bg-pulse-peach" style="height:55%"></i><i class="flex-1 bg-pulse-peach" style="height:60%"></i><i class="flex-1 bg-pulse-peach" style="height:66%"></i><i class="flex-1 bg-pulse-peach" style="height:70%"></i><i class="flex-1 bg-pulse-peach" style="height:76%"></i><i class="flex-1 bg-pulse-peach" style="height:84%"></i><i class="flex-1 bg-pulse-peach" style="height:100%"></i></div>
-        </div>
-      </div>
-      <div class="relative h-76 md:h-auto" aria-hidden="true">
-        <img class="absolute top-[12%] left-[6%] w-[125%] max-w-none rounded-l-md border border-pulse-line shadow-[0_40px_80px_rgba(0,0,0,.5)] transition-transform duration-600 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:-translate-x-[4%]" src="img/pulse/overview.jpg" alt="" loading="lazy">
-      </div>
-    </a>
-
-    <a class="group sticky top-0 isolate grid overflow-hidden *:translate-y-[calc(var(--p,0)*-14%)] after:pointer-events-none after:absolute after:inset-0 after:z-10 after:bg-black after:opacity-[calc(var(--p,0)*.55)] after:content-[''] bg-ally-bg font-inter text-ally-ink md:min-h-[clamp(26rem,48vw,40rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" href="ally.html">
-      <div class="flex flex-col justify-between gap-8 px-gut py-[clamp(2rem,5vw,4.5rem)]">
-        <span class="self-start rounded-full bg-ally-pink px-[.8rem] py-[.35rem] text-note font-semibold text-ally-deep">Danfoss Ally, concept redesign</span>
-        <div>
-          <h3 class="max-w-[10ch] text-[clamp(2.25rem,5vw,4.5rem)] leading-none font-bold tracking-[-.045em]">A thermostat app, rebuilt around rooms</h3>
-          <p class="mt-5 max-w-[26rem] text-[1.125rem]/[1.45] text-ally-muted">Two taps instead of four. One settings screen instead of three. For iPhone, iPad and an iOS widget.</p>
-        </div>
-      </div>
-      <div class="relative h-76 md:h-auto *:absolute *:w-[38%] *:transition-transform *:duration-600 *:ease-[cubic-bezier(.2,.8,.2,1)]" aria-hidden="true">
-        <img class="top-[12%] left-[8%] group-hover:-translate-y-[4%]" src="img/ally/home-tilt.png" alt="" loading="lazy">
-        <img class="top-[24%] left-[52%] group-hover:-translate-y-[9%]" src="img/ally/room-tilt.png" alt="" loading="lazy">
-      </div>
-    </a>
-
-    <a class="group sticky top-0 isolate grid overflow-hidden *:translate-y-[calc(var(--p,0)*-14%)] after:pointer-events-none after:absolute after:inset-0 after:z-10 after:bg-black after:opacity-[calc(var(--p,0)*.55)] after:content-[''] bg-vq-teal font-inter text-vq-frost md:min-h-[clamp(26rem,48vw,40rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" href="better-vq.html">
-      <div class="flex flex-col justify-between gap-8 px-gut py-[clamp(2rem,5vw,4.5rem)]">
-        <span class="font-medium text-vq-pale">Better VQ, iOS redesign</span>
-        <div>
-          <h3 class="text-[clamp(3rem,8.5vw,8rem)] leading-[.92] font-semibold tracking-[-.06em]">Skip the line.</h3>
-          <p class="mt-5 max-w-[26rem] text-[1.125rem]/[1.45] text-vq-pale">Book a time for airport check-in and security instead of a place in the queue. One booking, three directions.</p>
-        </div>
-      </div>
-      <div class="relative h-76 md:h-auto *:absolute *:w-[30%] *:rounded-3xl *:outline-6 *:outline-vq-bezel *:transition-transform *:duration-600 *:ease-[cubic-bezier(.2,.8,.2,1)]" aria-hidden="true">
-        <img class="top-[16%] left-[6%] -rotate-9 group-hover:-translate-x-[6%] group-hover:-rotate-13" src="img/vq/a-find.png" alt="" loading="lazy">
-        <img class="top-[8%] left-[36%] z-1" src="img/vq/b-home.png" alt="" loading="lazy">
-        <img class="top-[16%] left-[66%] rotate-9 group-hover:translate-x-[6%] group-hover:rotate-13" src="img/vq/c-where.png" alt="" loading="lazy">
-      </div>
-    </a>
-
-    <a class="group sticky top-0 isolate grid overflow-hidden *:translate-y-[calc(var(--p,0)*-14%)] after:pointer-events-none after:absolute after:inset-0 after:z-10 after:bg-black after:opacity-[calc(var(--p,0)*.55)] after:content-[''] bg-[radial-gradient(ellipse_at_85%_100%,#4A2414_0%,#17161B_60%)] font-inter text-renov-ink md:min-h-[clamp(26rem,48vw,40rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" href="renovai.html">
-      <div class="flex flex-col justify-between gap-8 px-gut py-[clamp(2rem,5vw,4.5rem)]">
-        <span class="text-[1.5rem] font-bold tracking-[-.02em] text-renov-orange">RenovAI</span>
-        <div>
-          <h3 class="max-w-[13ch] text-[clamp(2rem,4.2vw,3.5rem)] leading-[1.05] font-bold tracking-[-.03em]">Describe the job. Get the shopping plan.</h3>
-          <p class="mt-5 max-w-[26rem] text-[1.125rem]/[1.45] text-renov-muted">An AI renovation assistant that shows its reasoning before anything reaches the cart.</p>
-        </div>
-      </div>
-      <div class="relative h-76 md:h-auto" aria-hidden="true">
-        <img class="absolute top-[14%] left-[4%] w-[120%] max-w-none rounded-l-2xl border border-renov-line shadow-[0_40px_80px_rgba(0,0,0,.5)] transition-transform duration-600 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:-translate-x-[5%]" src="img/renovai/10.jpg" alt="" loading="lazy">
-      </div>
-    </a>
-
-    <a class="group sticky top-0 isolate grid overflow-hidden *:translate-y-[calc(var(--p,0)*-14%)] after:pointer-events-none after:absolute after:inset-0 after:z-10 after:bg-black after:opacity-[calc(var(--p,0)*.55)] after:content-[''] bg-days-ink font-manrope text-days-bg md:min-h-[clamp(26rem,48vw,40rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" href="30-days.html">
-      <div class="flex flex-col justify-between gap-8 px-gut py-[clamp(2rem,5vw,4.5rem)]">
-        <span class="font-bold text-days-clock tabular-nums">60:00</span>
-        <div>
-          <h3 class="max-w-[9ch] text-[clamp(2.5rem,6vw,5.5rem)] leading-[.98] font-bold tracking-[-.045em]">30 days of landing pages</h3>
-          <p class="mt-5 max-w-[26rem] text-[1.125rem]/[1.45] text-days-sand">A random photo, sixty minutes, one finished page. Every day for a month.</p>
-        </div>
-      </div>
-      <div class="relative h-76 md:h-auto *:absolute *:w-[62%] *:rounded-[.6rem] *:shadow-[0_24px_64px_rgba(0,0,0,.5)] *:transition-transform *:duration-600 *:ease-[cubic-bezier(.2,.8,.2,1)]" aria-hidden="true">
-        <img class="top-[8%] left-[30%] rotate-4 group-hover:-translate-y-[5%] group-hover:rotate-7" src="img/days/getaway.jpg" alt="" loading="lazy">
-        <img class="top-[34%] left-[4%] -rotate-3 group-hover:-translate-x-[4%] group-hover:-rotate-6" src="img/days/contrast.jpg" alt="" loading="lazy">
-        <img class="top-[58%] left-[34%] rotate-2 group-hover:translate-y-[5%] group-hover:rotate-4" src="img/days/flowermail.jpg" alt="" loading="lazy">
-      </div>
-    </a>
+    </div>
   </section>
 
-  <!-- After the selection: the way into everything else -->
-  <a class="group relative z-1 block border-b border-white/15 bg-hero-bg px-gut py-[clamp(3rem,8vw,6rem)] text-hero-name" href="work.html">
-    <span class="mb-3 block font-inter font-semibold text-volt">Every project, newest first</span>
-    <strong class="block text-next font-extrabold uppercase transition-[translate,font-variation-settings] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] [font-variation-settings:'wdth'_80] group-hover:translate-x-[.15em] group-hover:[font-variation-settings:'wdth'_110]">All work</strong>
-  </a>
+  <!-- Mail: a compose window that hands the message to the visitor's mail app. -->
+  <section class="win win--mail" data-win="contact" role="dialog" aria-labelledby="mail-title" hidden>
+    <div class="win-bar" data-drag>
+      <div class="lights"><a class="light light--close" href="#" aria-label="Close message"></a><span class="light light--min"></span><span class="light light--max"></span></div>
+      <p class="win-title" id="mail-title">New message</p>
+    </div>
+    <form class="mail" data-mail>
+      <div class="mail-row"><span>To:</span><span class="mail-to">Mads Buciek &lt;hello@madsbuciek.com&gt;</span><button class="link" type="button" data-copy>Copy address</button></div>
+      <label class="mail-row"><span>Subject:</span><input name="subject" autocomplete="off" value="Hello Mads"></label>
+      <label class="sr-only" for="mail-body">Message</label>
+      <textarea id="mail-body" name="body" rows="9" placeholder="Write your message"></textarea>
+      <div class="mail-foot">
+        <p>Opens in your mail app, ready to send.</p>
+        <button class="btn btn--blue" type="submit">Send</button>
+      </div>
+    </form>
+  </section>
 </main>
 
-<!-- Footer: the hero turned upside down. Cobalt ground, the volt question and button on top, and the name
-     full-bleed along the bottom, stretched tall and cropped at the bottom edge (--foot-name-h, set below). -->
-<footer class="relative overflow-clip bg-hero-bg text-hero-name">
-  <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-6 px-gut pt-[clamp(3rem,7vw,6rem)] pb-[max(2.2vw,1.25rem)]">
-    <p class="max-w-[20em] font-inter text-[clamp(1.375rem,2.6vw,3rem)] leading-[1.12] tracking-[-.035em] text-volt">Working on a product that has outgrown its first design?</p>
-    <a class="inline-block rounded-full bg-volt px-[1.4em] py-[.7em] font-display text-[clamp(1.25rem,2.2vw,2rem)] font-extrabold text-hero-bg transition-transform duration-200 hover:scale-104 hover:-rotate-3" href="mailto:hello@madsbuciek.com">Say hello!</a>
-  </div>
-  <div class="relative h-(--foot-name-h,24.5vw)" data-foot-name>
-    <p class="absolute inset-x-0 bottom-0 flex origin-bottom justify-between font-display leading-none whitespace-nowrap uppercase select-none" data-text-pressure>Mads Buciek</p>
-  </div>
-</footer>
+<nav class="dock" aria-label="Dock">
+  <a class="dock-app" href="#work" data-dock="work" aria-label="Selected work"><span class="app-icon app-icon--light" aria-hidden="true">🖼️</span></a>
+  <a class="dock-app" href="#lab" data-dock="lab" aria-label="Design lab"><span class="app-icon app-icon--light" aria-hidden="true">🧪</span></a>
+  <a class="dock-app" href="#contact" data-dock="contact" aria-label="Contact me"><span class="app-icon app-icon--mail" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="12" width="34" height="24" rx="3.5" fill="#fff"/><path d="M8.5 14.5 24 26l15.5-11.5" fill="none" stroke="#1C7CF2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+</nav>
 
-<script src="js/site.js"></script>
-<script src="js/text-pressure.js"></script>
-<script src="js/portrait-dither.js"></script>
-<script>
-  (() => {
-    const hero = document.querySelector('[data-hero]');
-    const name = hero.querySelector('[data-hero-name]');
-    // Heavy at rest like the design; near the pointer the letters widen and get heavier still.
-    textPressure(name, { container: hero, idle: 'wave', axes: { wdth: [62, 125], wght: [800, 900] }, fitPressure: 0.35 });
-    // Stretch the name tall so its capitals fill the top quarter of the hero's width, and crop it at the top edge.
-    // In Archivo with leading-none, capitals start .148em below the line's top and are .686em tall.
-    const place = () => {
-      const fs = parseFloat(name.style.fontSize || getComputedStyle(name).fontSize);
-      const capH = 0.245 * hero.clientWidth;
-      const scale = capH / (0.686 * fs);
-      name.style.transform = `translateY(${(-0.148 * fs * scale).toFixed(1)}px) scaleY(${scale.toFixed(3)})`;
-      hero.style.setProperty('--name-h', capH.toFixed(1) + 'px');
-    };
-    new ResizeObserver(place).observe(name);
-    addEventListener('resize', place);
-    document.fonts?.ready.then(place);
-    place();
-    portraitDither(hero.querySelector('[data-portrait]'), { area: hero, ink: '#CCFF00', ground: '#1B2BB8', cell: 2 });
-    // On scroll the whole hero dithers from cobalt into volt, in the portrait's grid; the stack below drives it.
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) hero.dither = scrollDither(hero, { ink: '#CCFF00', cell: 2, from: 'bottom' });
-  })();
-</script>
-<script>
-  // Case stack: as the next case slides over a stuck one, the stuck one drifts up and darkens
-  // (the hero instead dithers into volt as a gradient rising from the bottom, solid once the first case covers it).
-  // --p runs from 0 (next case just below it) to 1 (fully covered).
-  (() => {
-    // The hero is the first layer: the first case slides over it like the rest.
-    const doors = [document.querySelector('[data-hero]'), ...document.querySelectorAll('[data-stack] > a')];
-    // A case taller than the screen sticks by its bottom edge instead, so all of it scrolls into view first.
-    const pin = () => doors.forEach((d) => (d.style.top = Math.min(0, innerHeight - d.offsetHeight) + 'px'));
-    pin();
-    addEventListener('resize', pin);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // stack without the drift and veil
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      doors.forEach((door, i) => {
-        const next = doors[i + 1];
-        if (!next) return;
-        const h = door.offsetHeight;
-        const stuckAt = door.getBoundingClientRect().top + h; // the door's bottom, where the next one starts covering
-        const p = Math.min(1, Math.max(0, (stuckAt - next.getBoundingClientRect().top) / h));
-        door.style.setProperty('--p', p.toFixed(3));
-        door.dither?.(p); // 0% at the top of the page, solid volt once the hero is fully covered
-      });
-    };
-    const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
-    addEventListener('scroll', schedule, { passive: true });
-    addEventListener('resize', schedule);
-    update();
-  })();
-</script>
-<script src="js/vendor/matter.min.js"></script>
-<script src="js/falling-text.js"></script>
-<script>
-  // The tagline falls apart on hover, drops to the bottom of the hero, and flies back once the pile settles.
-  const tagline = document.querySelector('[data-falling-text]');
-  fallingText(tagline, { bounds: document.querySelector('[data-hero]'), trigger: 'hover', restoreDelay: 2.5 });
-</script>
+<script src="js/desktop.js"></script>
 </body>
 </html>

@@ -1,0 +1,323 @@
+/* Portfolio v2: the desktop.
+   State lives in the hash: '' (desktop), #work (folder), #work/<slug> (a case as a note), #lab, #contact.
+   Links set the hash; one hashchange handler animates from the previous state to the next. */
+(() => {
+  // The four selected cases. Each opens its existing case page inside a note.
+  const CASES = [
+    { slug: 'design-debt-ledger', title: 'Design Debt Ledger', what: 'Design debt, ranked and priced for roadmap planning', meta: 'Web app' },
+    { slug: 'second-look', title: 'Second Look', what: 'Supervising an AI agent that decides B2B returns', meta: 'Web app' },
+    { slug: 'steady', title: 'Steady', what: 'A training plan that bends around your week', meta: 'iOS app' },
+    { slug: 'pulse', title: 'Pulse', what: 'Proving what a design system is worth', meta: 'SaaS dashboard' },
+  ];
+  // Design lab entries: { title, what, img, href }. Empty for now: the window shows its empty state.
+  const LAB = [];
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const small = () => innerWidth <= 760;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const EASE = 'cubic-bezier(.22, 1, .36, 1)';
+  const SPRING = 'cubic-bezier(.34, 1.3, .5, 1)';
+
+  const desktop = $('[data-desktop]');
+  const stage = $('[data-folder]');
+  const filesEl = $('[data-files]');
+  const frame = $('[data-note-frame]');
+  const wins = { notes: $('[data-win="notes"]'), lab: $('[data-win="lab"]'), contact: $('[data-win="contact"]') };
+
+  /* ---------- Clock ---------- */
+  const clock = $('[data-clock]');
+  const fmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const tick = () => { const d = new Date(); clock.textContent = fmt.format(d).replace(',', ''); clock.dateTime = d.toISOString(); };
+  tick(); setInterval(tick, 15000);
+
+  /* ---------- Build the files, the notes list and the lab ---------- */
+  // Where each file lands, relative to the folder: [x, y, rotation]; vw/vh on desktop, a loose 2×2 grid on phones.
+  const SPOTS = [[-31, -17, -6], [31, -15, 5], [-27, 21, 4], [27, 22, -4]];
+  const SPOTS_SMALL = [[-23, -27, -4], [23, -24, 3], [-23, -1, 3], [23, 2, -3]];
+  filesEl.innerHTML = CASES.map(c => `
+    <li class="file">
+      <a class="file-btn" href="#work/${c.slug}">
+        <span class="file-thumb"><img src="img/work/${c.slug}.jpg" alt="" width="1200" height="900"></span>
+        <span class="file-name">${c.title}</span>
+        <span class="file-what">${c.what}</span>
+      </a>
+    </li>`).join('');
+  const files = $$('.file', filesEl);
+
+  $('[data-notes-list]').innerHTML = CASES.map(c =>
+    `<a href="#work/${c.slug}" data-note="${c.slug}"><strong>${c.title}</strong><span>${c.meta}. ${c.what}</span></a>`).join('');
+
+  if (LAB.length) {
+    $('[data-lab]').innerHTML = `<ul class="lab-grid">${LAB.map(l =>
+      `<li><a href="${l.href}" target="_blank" rel="noopener"><img src="${l.img}" alt="" loading="lazy"><strong>${l.title}</strong><span>${l.what}</span></a></li>`).join('')}</ul>`;
+  }
+
+  /* ---------- Orbit: the apps circle the portrait; scroll or swipe spins them ---------- */
+  const portrait = $('[data-portrait]');
+  const apps = $$('[data-app]');
+  const hint = $('[data-hint]');
+  let angle = -2.2, vel = 0, hovering = 0, away = false;
+  let geo = null;
+  const measure = () => {
+    const r = portrait.getBoundingClientRect();
+    const rx = Math.min(innerWidth * (small() ? .4 : .41), r.width * .62);
+    geo = { cx: r.left + r.width / 2, cy: r.top + r.height * (small() ? .3 : .34), rx, ry: rx * .36 };
+  };
+  measure(); addEventListener('resize', measure);
+
+  const place = () => {
+    apps.forEach((el, i) => {
+      const a = angle + i * (Math.PI * 2 / apps.length);
+      const depth = Math.sin(a); // 1 = in front of the portrait, -1 = behind it
+      const s = .74 + .26 * (depth + 1) / 2;
+      el.style.transform = `translate(${geo.cx + Math.cos(a) * geo.rx}px, ${geo.cy + depth * geo.ry}px) scale(${s})`;
+      el.classList.toggle('is-back', depth < -.12);
+    });
+  };
+  const loop = () => {
+    if (!away) {
+      if (!reduced && !hovering) angle += .0016;
+      angle += vel; vel *= reduced ? 0 : .93;
+      place();
+    }
+    requestAnimationFrame(loop);
+  };
+  place(); requestAnimationFrame(loop);
+
+  const spin = d => {
+    vel = Math.max(-.12, Math.min(.12, vel + d));
+    if (reduced) angle += d * 4;
+    hint.classList.add('is-gone');
+  };
+  addEventListener('wheel', e => {
+    if (away) return;
+    e.preventDefault();
+    spin((Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode ? .02 : .0009));
+  }, { passive: false });
+  let ty = null;
+  desktop.addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
+  desktop.addEventListener('touchmove', e => {
+    if (away || ty == null) return;
+    const y = e.touches[0].clientY; spin((ty - y) * .0025); ty = y;
+  }, { passive: true });
+
+  /* ---------- Tooltips: typed, misspelled, corrected ---------- */
+  const TYPOS = { 'Selected work': 'Selected wrok', 'Design lab': 'Design lba', 'Contact me': 'Contact em' };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  apps.forEach(app => {
+    const btn = $('.app-btn', app), tip = $('.tip', app), text = $('[data-tip]', app);
+    const label = text.textContent;
+    let run = 0;
+    const type = async () => {
+      const id = ++run;
+      tip.classList.add('is-on');
+      if (reduced) { text.textContent = label; return; }
+      const typo = TYPOS[label] || label;
+      let keep = 0; while (keep < label.length && label[keep] === typo[keep]) keep++;
+      text.textContent = '';
+      const step = async (fn, ms) => { if (id !== run) throw 0; fn(); await wait(ms); if (id !== run) throw 0; };
+      try {
+        await wait(120);
+        for (const ch of typo) await step(() => { text.textContent += ch; }, 55 + Math.random() * 55);
+        await wait(420);
+        for (let i = typo.length; i > keep; i--) await step(() => { text.textContent = text.textContent.slice(0, -1); }, 60);
+        await wait(140);
+        for (const ch of label.slice(keep)) await step(() => { text.textContent += ch; }, 60 + Math.random() * 50);
+      } catch { /* interrupted by leaving */ }
+    };
+    const stop = () => { run++; tip.classList.remove('is-on'); };
+    if (fine) {
+      btn.addEventListener('pointerenter', () => { hovering++; type(); });
+      btn.addEventListener('pointerleave', () => { hovering = Math.max(0, hovering - 1); stop(); });
+      btn.addEventListener('focus', type);
+      btn.addEventListener('blur', stop);
+    }
+  });
+
+  /* ---------- Opening and closing ---------- */
+  // The element a state was opened from, so windows grow out of it and shrink back into it.
+  let origin = null;
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (a) origin = a.querySelector('.file-thumb, .app-icon') || a;
+  }, true);
+
+  const fromRect = (el, src) => {
+    const r = el.getBoundingClientRect();
+    if (!src || !src.isConnected) return null;
+    const o = src.getBoundingClientRect();
+    if (!o.width) return null;
+    return `translate(${o.left + o.width / 2 - (r.left + r.width / 2)}px, ${o.top + o.height / 2 - (r.top + r.height / 2)}px) scale(${Math.max(.06, o.width / r.width)})`;
+  };
+
+  const openWin = (win, src) => {
+    win.hidden = false;
+    win.style.marginLeft = win.style.marginTop = '';
+    const from = fromRect(win, src) || 'scale(.94)';
+    win.getAnimations().forEach(a => a.cancel());
+    win.animate([{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }],
+      { duration: reduced ? 1 : 560, easing: EASE });
+    win.tabIndex = -1;
+    (win.querySelector('[aria-current="page"][data-note], textarea, .btn') || win).focus({ preventScroll: true });
+  };
+  const closeWin = (win, dest) => {
+    if (win.hidden) return;
+    const to = fromRect(win, dest) || 'scale(.94)';
+    const anim = win.animate([{ transform: 'none', opacity: 1 }, { transform: to, opacity: 0 }],
+      { duration: reduced ? 1 : 420, easing: EASE, fill: 'forwards' });
+    anim.onfinish = () => { win.hidden = true; anim.cancel(); };
+  };
+
+  const spot = i => {
+    const [x, y, r] = (small() ? SPOTS_SMALL : SPOTS)[i];
+    return `translate(${x}vw, ${y}vh) rotate(${r}deg)`;
+  };
+  const openFolder = () => {
+    stage.hidden = false;
+    stage.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    const f = $('.folder', stage);
+    f.animate([{ scale: .3, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: reduced ? 1 : 500, easing: SPRING });
+    $('.folder-label', stage).animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduced ? 1 : 400, delay: reduced ? 0 : 200, fill: 'backwards' });
+    requestAnimationFrame(() => stage.classList.add('is-open'));
+    const fy = small() ? '30vh' : '0px';
+    files.forEach((li, i) => {
+      li.style.transform = spot(i);
+      li.animate([{ transform: `translate(0, ${fy}) scale(.2) rotate(0deg)`, opacity: 0 }, { transform: spot(i), opacity: 1 }],
+        { duration: reduced ? 1 : 760, delay: reduced ? 0 : 160 + i * 70, easing: SPRING, fill: 'backwards' });
+    });
+  };
+  const closeFolder = () => {
+    if (stage.hidden) return;
+    stage.classList.remove('is-open');
+    const fy = small() ? '30vh' : '0px';
+    files.forEach((li, i) => li.animate([{ transform: spot(i), opacity: 1 }, { transform: `translate(0, ${fy}) scale(.2) rotate(0deg)`, opacity: 0 }],
+      { duration: reduced ? 1 : 380, delay: reduced ? 0 : (files.length - 1 - i) * 40, easing: EASE, fill: 'forwards' }));
+    const out = stage.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduced ? 1 : 300, delay: reduced ? 0 : 260, easing: EASE, fill: 'forwards' });
+    out.onfinish = () => { stage.hidden = true; stage.getAnimations({ subtree: true }).forEach(a => a.cancel()); };
+  };
+  // Clicking the bare desktop behind the files closes the folder.
+  stage.addEventListener('click', e => { if (e.target === stage) location.hash = ''; });
+
+  /* ---------- Notes: the case page inside ---------- */
+  let noteSlug = null;
+  const showNote = slug => {
+    if (slug === noteSlug) return;
+    noteSlug = slug;
+    const c = CASES.find(x => x.slug === slug);
+    $('#notes-title').textContent = c.title;
+    $$('[data-note]').forEach(a => a.dataset.note === slug ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    frame.classList.add('is-loading');
+    frame.title = `${c.title} case study`;
+    frame.src = `${slug}.html`;
+  };
+  frame.addEventListener('load', () => {
+    frame.classList.remove('is-loading');
+    let doc; try { doc = frame.contentDocument; } catch { return; }
+    if (!doc) return;
+    const here = doc.location.pathname.split('/').pop().replace(/\.html$/, '');
+    doc.addEventListener('keydown', e => { if (e.key === 'Escape') location.hash = 'work'; });
+    // Keep the world closed: links home close the note, links to a selected case switch notes,
+    // anything off-site opens in a new tab. Other pages of the site may open inside the note.
+    doc.addEventListener('click', e => {
+      const a = e.target.closest('a[href]');
+      if (!a || e.defaultPrevented) return;
+      const url = new URL(a.href, doc.baseURI);
+      if (url.origin !== location.origin) { a.target = '_blank'; a.rel = 'noopener'; return; }
+      const page = url.pathname.split('/').pop().replace(/\.html$/, '');
+      if (page === here && url.hash) return;
+      if (page === '' || page === 'index') { e.preventDefault(); location.hash = ''; return; }
+      if (CASES.some(c => c.slug === page)) { e.preventDefault(); location.hash = `work/${page}`; }
+    });
+  });
+
+  /* ---------- Mail ---------- */
+  const mail = $('[data-mail]');
+  mail.addEventListener('submit', e => {
+    e.preventDefault();
+    const q = new URLSearchParams({ subject: mail.subject.value, body: mail.body.value }).toString().replace(/\+/g, '%20');
+    location.href = `mailto:hello@madsbuciek.com?${q}`;
+  });
+  const copy = $('[data-copy]');
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('hello@madsbuciek.com'); copy.textContent = 'Copied'; }
+    catch { copy.textContent = 'hello@madsbuciek.com'; }
+    setTimeout(() => { copy.textContent = 'Copy address'; }, 2200);
+  });
+
+  /* ---------- Dragging windows by their title bar ---------- */
+  $$('[data-drag]').forEach(bar => {
+    const win = bar.closest('.win');
+    bar.addEventListener('pointerdown', e => {
+      if (small() || e.target.closest('.lights')) return;
+      const x0 = e.clientX - (parseFloat(win.style.marginLeft) || 0), y0 = e.clientY - (parseFloat(win.style.marginTop) || 0);
+      bar.setPointerCapture(e.pointerId);
+      const move = ev => {
+        win.style.marginLeft = `${ev.clientX - x0}px`;
+        win.style.marginTop = `${Math.max(-(win.offsetTop - win.offsetHeight / 2 - 30), ev.clientY - y0)}px`;
+      };
+      const up = () => { bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); };
+      bar.addEventListener('pointermove', move); bar.addEventListener('pointerup', up);
+    });
+  });
+
+  /* ---------- State ---------- */
+  const parse = () => {
+    const [view, slug] = location.hash.replace(/^#/, '').split('/');
+    if (view === 'work' && CASES.some(c => c.slug === slug)) return { view: 'note', slug };
+    if (['work', 'lab', 'contact'].includes(view)) return { view };
+    return { view: '' };
+  };
+  const dockFor = v => $(`[data-dock="${v === 'note' ? 'work' : v}"]`);
+  let state = { view: '' };
+
+  const apply = (next, first = false) => {
+    const prev = state; state = next;
+    away = next.view !== '';
+    desktop.classList.toggle('is-away', away);
+    if (away) hint.classList.add('is-gone');
+    if (!away) { hovering = 0; $$('.tip').forEach(t => t.classList.remove('is-on')); }
+
+    // Folder: open for the folder and for a note (it stays behind the note).
+    const folderOn = next.view === 'work' || next.view === 'note';
+    if (folderOn && stage.hidden) openFolder(); else if (!folderOn) closeFolder();
+    files.forEach(li => { li.inert = next.view === 'note'; });
+
+    // Windows.
+    const want = next.view === 'note' ? 'notes' : next.view;
+    for (const [k, win] of Object.entries(wins)) {
+      if (k === want && win.hidden) {
+        if (k === 'notes') showNote(next.slug);
+        openWin(win, first ? null : origin);
+      } else if (k !== want) {
+        const back = k === 'notes' ? files[CASES.findIndex(c => c.slug === prev.slug)]?.querySelector('.file-thumb') : dockFor(k);
+        closeWin(win, next.view === '' && k !== 'notes' ? dockFor(k) : back);
+      }
+    }
+    if (next.view === 'note') showNote(next.slug);
+    if (next.view === 'note' && prev.view === 'note' && prev.slug !== next.slug) frame.focus();
+
+    // Dock and menu state.
+    $$('.dock-app').forEach(d => d.classList.toggle('is-open', d === dockFor(next.view) || (d.dataset.dock === 'work' && folderOn)));
+    $$('.menubar-item').forEach(a => a.getAttribute('href') === `#${next.view === 'note' ? 'work' : next.view}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    const d = dockFor(next.view);
+    if (d && !first && prev.view !== next.view && !(prev.view === 'note' && next.view === 'work')) {
+      d.classList.remove('is-bounce'); void d.offsetWidth; d.classList.add('is-bounce');
+    }
+    if (!away && !first) { measure(); (origin && origin.closest?.('.app-btn, .dock-app, .menubar a') || document.body).focus?.({ preventScroll: true }); }
+    document.title = next.view === 'note' ? `${CASES.find(c => c.slug === next.slug).title}, Mads Buciek`
+      : next.view === 'work' ? 'Selected work, Mads Buciek'
+      : next.view === 'lab' ? 'Design lab, Mads Buciek'
+      : next.view === 'contact' ? 'Contact, Mads Buciek'
+      : 'Mads Buciek, senior product designer';
+  };
+
+  addEventListener('hashchange', () => apply(parse()));
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !away) return;
+    location.hash = state.view === 'note' ? 'work' : '';
+  });
+  $$('.dock-app').forEach(d => d.addEventListener('animationend', () => d.classList.remove('is-bounce')));
+  apply(parse(), true);
+})();
