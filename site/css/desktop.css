@@ -83,7 +83,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .orbit { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; pointer-events: none; transition: opacity .5s var(--ease-out); }
 .app { position: absolute; left: 0; top: 0; z-index: 5; will-change: transform; }
 .app.is-back { z-index: 2; }
-.app:has(.app-btn:hover), .app:focus-within { z-index: 7; } /* a hovered app comes out from behind the head */
+.app.is-hidden .app-btn { pointer-events: none; } /* behind the head: it can't be hovered or clicked until it comes out (js) */
+.app:focus-within { z-index: 7; } /* keyboard focus still reaches it, and brings it in front */
 .app-btn { position: relative; display: block; pointer-events: auto; translate: -50% -50%; border-radius: 24%; }
 .app-btn:active .app-icon { filter: brightness(.86); }
 

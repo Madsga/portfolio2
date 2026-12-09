@@ -62,7 +62,10 @@
   const measure = () => {
     const r = portrait.getBoundingClientRect();
     const rx = Math.min(innerWidth * (small() ? .4 : .41), r.width * .62);
-    geo = { cx: r.left + r.width / 2, cy: r.top + r.height * (small() ? .3 : .34), rx, ry: rx * .36 };
+    // head: half the head's width in the portrait (about 19% of the image), plus a third of an icon,
+    // so an app only stops responding once it has actually gone behind the head.
+    const icon = $('.app-icon', apps[0]).offsetWidth;
+    geo = { cx: r.left + r.width / 2, cy: r.top + r.height * (small() ? .3 : .34), rx, ry: rx * .36, head: r.width * .19 + icon / 3 };
   };
   measure(); addEventListener('resize', measure);
 
@@ -71,8 +74,14 @@
       const a = angle + i * (Math.PI * 2 / apps.length);
       const depth = Math.sin(a); // 1 = in front of the portrait, -1 = behind it
       const s = .74 + .26 * (depth + 1) / 2;
-      el.style.transform = `translate(${geo.cx + Math.cos(a) * geo.rx}px, ${geo.cy + depth * geo.ry}px) scale(${s})`;
-      el.classList.toggle('is-back', depth < -.12);
+      const dx = Math.cos(a) * geo.rx;
+      el.style.transform = `translate(${geo.cx + dx}px, ${geo.cy + depth * geo.ry}px) scale(${s})`;
+      const back = depth < -.12;
+      const hidden = back && Math.abs(dx) < geo.head; // behind the head itself, not just on the far side
+      // An app spun behind the head while hovered lets go of the hover (its tooltip closes, the drift resumes).
+      if (hidden && !el.classList.contains('is-hidden') && el.matches(':has(.app-btn:hover)')) $('.app-btn', el).dispatchEvent(new PointerEvent('pointerleave'));
+      el.classList.toggle('is-back', back);
+      el.classList.toggle('is-hidden', hidden);
     });
   };
   const loop = () => {
