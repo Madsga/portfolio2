@@ -74,7 +74,7 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 .portrait img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; user-select: none; -webkit-user-drag: none; }
 
-/* When a window or the folder is open, the desktop recedes: portrait blurred and dimmed, apps gone. */
+/* When a window is open, the desktop recedes: portrait blurred and dimmed, apps gone. */
 .is-away .portrait { filter: blur(18px); scale: 1.04; opacity: .55; }
 .is-away .orbit { opacity: 0; pointer-events: none; }
 .is-away .widget { opacity: 0; translate: 0 -8px; pointer-events: none; }
@@ -111,41 +111,6 @@ button, input, textarea { font: inherit; color: inherit; }
 .tip.is-on { opacity: 1; translate: -50% 0; }
 @keyframes caret { 50% { opacity: 0; } }
 
-/* ---------- Selected work: folder and files ---------- */
-.folder-stage { position: absolute; inset: 0; z-index: 20; }
-.folder-stage[hidden] { display: none; }
-.folder {
-  position: absolute; left: 50%; top: 50%; width: clamp(130px, 13vw, 190px); aspect-ratio: 120 / 92;
-  translate: -50% -50%; perspective: 500px;
-}
-.folder svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 10px 18px rgb(0 0 0 / .14)); }
-.folder-front { transform-origin: 50% 100%; transition: transform .6s var(--ease-out); }
-.folder-stage.is-open .folder-front { transform: rotateX(-38deg); }
-.folder-label {
-  position: absolute; left: 50%; top: calc(50% + clamp(130px, 13vw, 190px) * .46 + 14px); translate: -50% 0;
-  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
-}
-.folder-label h2 { margin: 0; padding: 2px 9px; border-radius: 6px; font-size: 14px; font-weight: 600; background: var(--blue); color: #fff; }
-.folder-close { font-size: 12.5px; color: var(--mute); padding: 2px 6px; border-radius: 6px; }
-.folder-close:hover { color: var(--ink); }
-
-.files { list-style: none; margin: 0; padding: 0; }
-.file { position: absolute; left: 50%; top: 50%; width: clamp(150px, 17vw, 250px); }
-.file-btn {
-  display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; text-align: center;
-  translate: -50% -50%; border-radius: 10px;
-}
-.file-thumb {
-  display: block; overflow: hidden; border-radius: 8px; background: #fff; padding: 5px;
-  box-shadow: 0 0 0 .5px rgb(0 0 0 / .12), 0 14px 34px rgb(0 0 0 / .18);
-  transition: scale .35s var(--ease-spring), box-shadow .35s;
-}
-.file-thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
-.file-name { display: inline-block; margin-top: 10px; padding: 3px 9px; border-radius: 6px; font-size: 13px; font-weight: 600; background: rgb(255 255 255 / .7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.file-what { display: block; margin-top: 4px; font-size: 12px; line-height: 1.35; color: var(--mute); }
-.file-btn:hover .file-thumb, .file-btn:focus-visible .file-thumb { scale: 1.05; box-shadow: 0 0 0 .5px rgb(0 0 0 / .12), 0 22px 44px rgb(0 0 0 / .22); }
-.file-btn:hover .file-name, .file-btn:focus-visible .file-name { background: var(--blue); color: #fff; }
-
 /* ---------- Windows ---------- */
 .win {
   position: absolute; z-index: 30; left: 50%; top: calc(50% + var(--bar) / 2);
@@ -170,7 +135,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .light--max { background: #28c840; }
 
 /* Notes */
-.win--notes { width: min(1240px, 94vw); height: calc(100dvh - var(--bar) - 56px); background: #f6f6f4; }
+.win--notes { z-index: 35; width: min(1240px, 94vw); height: calc(100dvh - var(--bar) - 56px); background: #f6f6f4; } /* above the lab it can open from */
 .win--notes .win-bar { background: #f6f6f4; border-bottom: .5px solid var(--line); }
 .notes { flex: 1; min-height: 0; display: grid; grid-template-columns: 230px 1fr; }
 .notes-list { overflow-y: auto; padding: 10px 8px; border-right: .5px solid var(--line); background: #efefec; }
@@ -196,16 +161,14 @@ button, input, textarea { font: inherit; color: inherit; }
 .finder-side a:hover { background: rgb(0 0 0 / .05); }
 .finder-side a[aria-current] { background: rgb(0 0 0 / .09); font-weight: 500; }
 .finder-main { overflow-y: auto; padding: 22px; }
-.lab-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 16px; }
-.lab-grid a { display: block; text-align: center; font-size: 13px; }
-.lab-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; box-shadow: 0 0 0 .5px var(--line), 0 6px 16px rgb(0 0 0 / .1); }
-.lab-grid strong { display: block; margin-top: 8px; font-weight: 600; }
-.lab-grid span { color: var(--mute); font-size: 12px; }
-.empty { height: 100%; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; color: var(--mute); font-size: 14px; }
-.empty p { margin: 0; max-width: 30ch; line-height: 1.45; }
-.empty-icon { font-size: 44px; margin-bottom: 8px; }
-.empty-title { color: var(--ink); font-weight: 600; font-size: 16px; }
-.empty .btn { margin-top: 16px; }
+.finder-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 16px; }
+.finder-grid a { display: block; padding: 6px; border-radius: 10px; text-align: center; font-size: 13px; }
+.finder-grid a:hover { background: rgb(0 0 0 / .04); }
+.finder-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; box-shadow: 0 0 0 .5px var(--line), 0 6px 16px rgb(0 0 0 / .1); transition: scale .35s var(--ease-spring); }
+.finder-grid a:hover img, .finder-grid a:focus-visible img { scale: 1.04; }
+.finder-grid strong { display: inline-block; margin-top: 9px; padding: 1px 7px; border-radius: 5px; font-weight: 600; }
+.finder-grid a:hover strong, .finder-grid a:focus-visible strong { background: var(--blue); color: #fff; }
+.finder-grid span { display: block; margin-top: 3px; line-height: 1.35; color: var(--mute); font-size: 12px; }
 
 /* Mail */
 .win--mail { width: min(620px, 94vw); }
@@ -227,7 +190,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .btn--blue { background: var(--blue); color: #fff; }
 .btn--blue:hover { background: #006be0; }
 
-/* ---------- Small screens: windows become sheets, the folder lays its files in a loose grid ---------- */
+/* ---------- Small screens: windows become sheets, sidebars become a row of tabs ---------- */
 @media (max-width: 760px) {
   .menubar-item { display: none; }
   .widget { width: auto; right: 16px; padding: 13px 15px; }
@@ -238,14 +201,14 @@ button, input, textarea { font: inherit; color: inherit; }
   .notes-list { display: flex; gap: 6px; overflow-x: auto; padding: 8px; border-right: 0; border-bottom: .5px solid var(--line); }
   .notes-list a { flex: none; margin: 0; padding: 6px 11px; box-shadow: none !important; }
   .notes-list span { display: none; }
-  .finder { grid-template-columns: 1fr; }
-  .finder-side { display: none; }
+  .finder { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .finder-side { display: flex; gap: 6px; overflow-x: auto; padding: 8px; border-right: 0; border-bottom: .5px solid var(--line); }
+  .finder-side p { display: none; }
+  .finder-side a { flex: none; }
+  .finder-main { padding: 14px; }
+  .finder-grid { grid-template-columns: repeat(2, 1fr); gap: 14px 8px; }
   .mail textarea { flex: 1; }
   .mail { flex: 1; min-height: 0; }
-  .file { width: 40vw; }
-  .file-what { display: none; }
-  .folder-label { top: auto; bottom: 40px; }
-  .folder { top: auto; bottom: 94px; translate: -50% 0; width: 92px; }
 }
 
 /* Touch screens have no hover: the app labels show under the icons instead of typing on hover. */

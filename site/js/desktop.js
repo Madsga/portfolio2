@@ -1,5 +1,6 @@
 /* Portfolio v2: the desktop.
-   State lives in the hash: '' (desktop), #work (folder), #work/<slug> (a case as a note), #lab, #contact.
+   State lives in the hash: '' (desktop), #work or #lab (the Finder window, showing that list), #contact,
+   and #work/<slug> or #lab/<slug> (a case as a note, over the Finder list it was opened from).
    Links set the hash; one hashchange handler animates from the previous state to the next. */
 (() => {
   // The four selected cases. Each opens its existing case page inside a note.
@@ -9,8 +10,19 @@
     { slug: 'steady', title: 'Steady', what: 'A training plan that bends around your week', meta: 'iOS app' },
     { slug: 'pulse', title: 'Pulse', what: 'Proving what a design system is worth', meta: 'SaaS dashboard' },
   ];
-  // Design lab entries: { title, what, img, href }. Empty for now: the window shows its empty state.
-  const LAB = [];
+  // Design lab: every case from madsbuciek.com, newest first. Each opens as a note too, from #lab/<slug>.
+  const LAB = [
+    { slug: 'design-debt-ledger', title: 'Design Debt Ledger', what: 'Design debt, ranked and priced for roadmap planning', meta: 'Web app' },
+    { slug: 'second-look', title: 'Second Look', what: 'Supervising an AI agent that decides B2B returns', meta: 'Web app' },
+    { slug: 'steady', title: 'Steady', what: 'A training plan that bends around your week', meta: 'iOS app' },
+    { slug: 'pulse', title: 'Pulse', what: 'Proving what a design system is worth', meta: 'SaaS dashboard' },
+    { slug: 'ally', title: 'Ally', what: 'A thermostat app, rebuilt around rooms', meta: 'iOS and iPadOS' },
+    { slug: 'better-vq', title: 'Better VQ', what: 'Booking a time for airport check-in and security', meta: 'iOS app' },
+    { slug: 'renovai', title: 'RenovAI', what: 'An AI renovation assistant that shows its reasoning', meta: 'Web app' },
+    { slug: '30-days', title: '30 days', what: 'A random photo, sixty minutes, one landing page a day', meta: 'Landing pages' },
+  ];
+  // Where a note was opened from decides its sidebar list and where closing it returns to.
+  const LISTS = { work: CASES, lab: LAB };
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -18,13 +30,12 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const EASE = 'cubic-bezier(.22, 1, .36, 1)';
-  const SPRING = 'cubic-bezier(.34, 1.3, .5, 1)';
+  const TITLES = { work: 'Selected work', lab: 'Design lab' };
 
   const desktop = $('[data-desktop]');
-  const stage = $('[data-folder]');
-  const filesEl = $('[data-files]');
   const frame = $('[data-note-frame]');
-  const wins = { notes: $('[data-win="notes"]'), lab: $('[data-win="lab"]'), contact: $('[data-win="contact"]') };
+  // Notes last: when a note opens over the Finder, it is opened (and focused) after it.
+  const wins = { finder: $('[data-win="finder"]'), contact: $('[data-win="contact"]'), notes: $('[data-win="notes"]') };
 
   /* ---------- Clock ---------- */
   const clock = $('[data-clock]');
@@ -32,27 +43,20 @@
   const tick = () => { const d = new Date(); clock.textContent = fmt.format(d).replace(',', ''); clock.dateTime = d.toISOString(); };
   tick(); setInterval(tick, 15000);
 
-  /* ---------- Build the files, the notes list and the lab ---------- */
-  // Where each file lands, relative to the folder: [x, y, rotation]; vw/vh on desktop, a loose 2×2 grid on phones.
-  const SPOTS = [[-31, -17, -6], [31, -15, 5], [-27, 21, 4], [27, 22, -4]];
-  const SPOTS_SMALL = [[-23, -27, -4], [23, -24, 3], [-23, -1, 3], [23, 2, -3]];
-  filesEl.innerHTML = CASES.map(c => `
-    <li class="file">
-      <a class="file-btn" href="#work/${c.slug}">
-        <span class="file-thumb"><img src="img/work/${c.slug}.jpg" alt="" width="1200" height="900"></span>
-        <span class="file-name">${c.title}</span>
-        <span class="file-what">${c.what}</span>
-      </a>
-    </li>`).join('');
-  const files = $$('.file', filesEl);
-
-  $('[data-notes-list]').innerHTML = CASES.map(c =>
-    `<a href="#work/${c.slug}" data-note="${c.slug}"><strong>${c.title}</strong><span>${c.meta}. ${c.what}</span></a>`).join('');
-
-  if (LAB.length) {
-    $('[data-lab]').innerHTML = `<ul class="lab-grid">${LAB.map(l =>
-      `<li><a href="${l.href}" target="_blank" rel="noopener"><img src="${l.img}" alt="" loading="lazy"><strong>${l.title}</strong><span>${l.what}</span></a></li>`).join('')}</ul>`;
-  }
+  /* ---------- Finder: Selected work or Design lab, as a grid of cases ---------- */
+  const finderMain = $('[data-finder]');
+  let finderOn = null;
+  const showFinder = section => {
+    if (section === finderOn) return;
+    const swap = finderOn !== null && !wins.finder.hidden;
+    finderOn = section;
+    $('#finder-title').textContent = TITLES[section];
+    $$('[data-side]').forEach(a => a.dataset.side === section ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    finderMain.innerHTML = `<ul class="finder-grid" aria-label="${TITLES[section]}">${LISTS[section].map(c =>
+      `<li><a href="#${section}/${c.slug}"><img class="finder-thumb" src="img/work/${c.slug}.jpg" alt="" width="1200" height="900"><strong>${c.title}</strong><span>${c.what}</span></a></li>`).join('')}</ul>`;
+    finderMain.scrollTop = 0;
+    if (swap && !reduced) finderMain.animate([{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], { duration: 280, easing: EASE });
+  };
 
   /* ---------- Orbit: the apps circle the portrait; scroll or swipe spins them ---------- */
   const portrait = $('[data-portrait]');
@@ -148,7 +152,7 @@
   let origin = null;
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
-    if (a) origin = a.querySelector('.file-thumb, .app-icon') || a;
+    if (a) origin = a.querySelector('.finder-thumb, .app-icon') || a;
   }, true);
 
   const fromRect = (el, src) => {
@@ -177,42 +181,18 @@
     anim.onfinish = () => { win.hidden = true; anim.cancel(); };
   };
 
-  const spot = i => {
-    const [x, y, r] = (small() ? SPOTS_SMALL : SPOTS)[i];
-    return `translate(${x}vw, ${y}vh) rotate(${r}deg)`;
-  };
-  const openFolder = () => {
-    stage.hidden = false;
-    stage.getAnimations({ subtree: true }).forEach(a => a.cancel());
-    const f = $('.folder', stage);
-    f.animate([{ scale: .3, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: reduced ? 1 : 500, easing: SPRING });
-    $('.folder-label', stage).animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduced ? 1 : 400, delay: reduced ? 0 : 200, fill: 'backwards' });
-    requestAnimationFrame(() => stage.classList.add('is-open'));
-    const fy = small() ? '30vh' : '0px';
-    files.forEach((li, i) => {
-      li.style.transform = spot(i);
-      li.animate([{ transform: `translate(0, ${fy}) scale(.2) rotate(0deg)`, opacity: 0 }, { transform: spot(i), opacity: 1 }],
-        { duration: reduced ? 1 : 760, delay: reduced ? 0 : 160 + i * 70, easing: SPRING, fill: 'backwards' });
-    });
-  };
-  const closeFolder = () => {
-    if (stage.hidden) return;
-    stage.classList.remove('is-open');
-    const fy = small() ? '30vh' : '0px';
-    files.forEach((li, i) => li.animate([{ transform: spot(i), opacity: 1 }, { transform: `translate(0, ${fy}) scale(.2) rotate(0deg)`, opacity: 0 }],
-      { duration: reduced ? 1 : 380, delay: reduced ? 0 : (files.length - 1 - i) * 40, easing: EASE, fill: 'forwards' }));
-    const out = stage.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduced ? 1 : 300, delay: reduced ? 0 : 260, easing: EASE, fill: 'forwards' });
-    out.onfinish = () => { stage.hidden = true; stage.getAnimations({ subtree: true }).forEach(a => a.cancel()); };
-  };
-  // Clicking the bare desktop behind the files closes the folder.
-  stage.addEventListener('click', e => { if (e.target === stage) location.hash = ''; });
-
   /* ---------- Notes: the case page inside ---------- */
-  let noteSlug = null;
-  const showNote = slug => {
-    if (slug === noteSlug) return;
-    noteSlug = slug;
-    const c = CASES.find(x => x.slug === slug);
+  let noteKey = null, listFrom = null;
+  const showNote = (slug, from) => {
+    if (`${from}/${slug}` === noteKey) return;
+    noteKey = `${from}/${slug}`;
+    if (from !== listFrom) {
+      listFrom = from;
+      $('[data-notes-list]').innerHTML = LISTS[from].map(c =>
+        `<a href="#${from}/${c.slug}" data-note="${c.slug}"><strong>${c.title}</strong><span>${c.meta}. ${c.what}</span></a>`).join('');
+      $('[data-win="notes"] .light--close').setAttribute('href', `#${from}`);
+    }
+    const c = LISTS[from].find(x => x.slug === slug);
     $('#notes-title').textContent = c.title;
     $$('[data-note]').forEach(a => a.dataset.note === slug ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     frame.classList.add('is-loading');
@@ -224,9 +204,9 @@
     let doc; try { doc = frame.contentDocument; } catch { return; }
     if (!doc) return;
     const here = doc.location.pathname.split('/').pop().replace(/\.html$/, '');
-    doc.addEventListener('keydown', e => { if (e.key === 'Escape') location.hash = 'work'; });
-    // Keep the world closed: links home close the note, links to a selected case switch notes,
-    // anything off-site opens in a new tab. Other pages of the site may open inside the note.
+    doc.addEventListener('keydown', e => { if (e.key === 'Escape') location.hash = state.from || 'work'; });
+    // Keep the world closed: links home close the note, links to a case switch notes (in the list it
+    // was opened from, else the lab's), anything off-site opens in a new tab.
     doc.addEventListener('click', e => {
       const a = e.target.closest('a[href]');
       if (!a || e.defaultPrevented) return;
@@ -235,7 +215,8 @@
       const page = url.pathname.split('/').pop().replace(/\.html$/, '');
       if (page === here && url.hash) return;
       if (page === '' || page === 'index') { e.preventDefault(); location.hash = ''; return; }
-      if (CASES.some(c => c.slug === page)) { e.preventDefault(); location.hash = `work/${page}`; }
+      const from = LISTS[state.from]?.some(c => c.slug === page) ? state.from : LAB.some(c => c.slug === page) ? 'lab' : null;
+      if (from) { e.preventDefault(); location.hash = `${from}/${page}`; }
     });
   });
 
@@ -272,12 +253,12 @@
   /* ---------- State ---------- */
   const parse = () => {
     const [view, slug] = location.hash.replace(/^#/, '').split('/');
-    if (view === 'work' && CASES.some(c => c.slug === slug)) return { view: 'note', slug };
+    if (LISTS[view]?.some(c => c.slug === slug)) return { view: 'note', slug, from: view };
     if (['work', 'lab', 'contact'].includes(view)) return { view };
     return { view: '' };
   };
   // The orbiting app a view belongs to: windows shrink back into it when they close.
-  const appFor = v => $(`[data-app="${v === 'note' ? 'work' : v}"] .app-icon`);
+  const appFor = v => $(`[data-app="${v}"] .app-icon`);
   let state = { view: '' };
 
   const apply = (next, first = false) => {
@@ -286,29 +267,32 @@
     desktop.classList.toggle('is-away', away);
     if (!away) { hovering = 0; $$('.tip').forEach(t => t.classList.remove('is-on')); }
 
-    // Folder: open for the folder and for a note (it stays behind the note).
-    const folderOn = next.view === 'work' || next.view === 'note';
-    if (folderOn && stage.hidden) openFolder(); else if (!folderOn) closeFolder();
-    files.forEach(li => { li.inert = next.view === 'note'; });
+    // The section a state belongs to: a note belongs to where it was opened from.
+    const sectionOf = s => s.view === 'note' ? s.from : s.view;
+    const section = sectionOf(next), prevSection = sectionOf(prev);
+    const winOf = s => s === 'work' || s === 'lab' ? 'finder' : s === 'note' ? 'notes' : s;
 
-    // Windows.
-    const want = next.view === 'note' ? 'notes' : next.view;
+    // Windows. The Finder stays open behind a note opened from it, and switches list in place.
+    const want = new Set([winOf(next.view), winOf(section)]);
+    if (want.has('finder')) showFinder(section);
     for (const [k, win] of Object.entries(wins)) {
-      if (k === want && win.hidden) {
-        if (k === 'notes') showNote(next.slug);
+      if (want.has(k) && win.hidden) {
+        if (k === 'notes') showNote(next.slug, next.from);
         openWin(win, first ? null : origin);
-      } else if (k !== want) {
-        const back = k === 'notes' ? files[CASES.findIndex(c => c.slug === prev.slug)]?.querySelector('.file-thumb') : appFor(k);
+      } else if (!want.has(k)) {
+        const back = k === 'notes' ? $(`[data-finder] a[href="#${prev.from}/${prev.slug}"] .finder-thumb`)
+          : appFor(k === 'finder' ? prevSection : k);
         closeWin(win, back);
       }
     }
-    if (next.view === 'note') showNote(next.slug);
+    wins.finder.inert = next.view === 'note';
+    if (next.view === 'note') showNote(next.slug, next.from);
     if (next.view === 'note' && prev.view === 'note' && prev.slug !== next.slug) frame.focus();
 
     // Menu state.
-    $$('.menubar-item').forEach(a => a.getAttribute('href') === `#${next.view === 'note' ? 'work' : next.view}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    $$('.menubar-item').forEach(a => a.getAttribute('href') === `#${section}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     if (!away && !first) { measure(); (origin && origin.closest?.('.app-btn, .menubar a') || document.body).focus?.({ preventScroll: true }); }
-    document.title = next.view === 'note' ? `${CASES.find(c => c.slug === next.slug).title}, Mads Buciek`
+    document.title = next.view === 'note' ? `${LISTS[next.from].find(c => c.slug === next.slug).title}, Mads Buciek`
       : next.view === 'work' ? 'Selected work, Mads Buciek'
       : next.view === 'lab' ? 'Design lab, Mads Buciek'
       : next.view === 'contact' ? 'Contact, Mads Buciek'
@@ -318,7 +302,7 @@
   addEventListener('hashchange', () => apply(parse()));
   addEventListener('keydown', e => {
     if (e.key !== 'Escape' || !away) return;
-    location.hash = state.view === 'note' ? 'work' : '';
+    location.hash = state.view === 'note' ? state.from : '';
   });
   apply(parse(), true);
 })();

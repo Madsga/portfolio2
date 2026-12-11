@@ -26,8 +26,8 @@
 </head>
 <body>
 
-<!-- One closed world: a macOS-style desktop. Every "page" is a window or a folder on it, opened by the
-     apps orbiting the portrait or the menu bar. The hash (#work, #work/<slug>, #lab, #contact)
+<!-- One closed world: a macOS-style desktop. Every "page" is a window on it, opened by the apps
+     orbiting the portrait or the menu bar. The hash (#work, #lab, #work/<slug>, #lab/<slug>, #contact)
      keeps each state linkable and the Back button working. Logic: js/desktop.js -->
 
 <header class="menubar">
@@ -75,20 +75,25 @@
     </li>
   </ul>
 
-  <!-- Selected work: a folder that throws its case files across the desktop. -->
-  <section class="folder-stage" data-folder hidden aria-labelledby="folder-title">
-    <div class="folder" aria-hidden="true">
-      <svg class="folder-back" viewBox="0 0 120 92"><path d="M6 10a6 6 0 0 1 6-6h30l8 9h58a6 6 0 0 1 6 6v61a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6Z" fill="#4E9FE8"/></svg>
-      <svg class="folder-front" viewBox="0 0 120 92"><defs><linearGradient id="ff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9DD1FB"/><stop offset="1" stop-color="#6DB5F2"/></linearGradient></defs><path d="M4 26a6 6 0 0 1 6-6h100a6 6 0 0 1 6 6v54a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6Z" fill="url(#ff)"/></svg>
+  <!-- Finder: one window for Selected work and Design lab; the sidebar switches between them.
+       Its grid is rendered from CASES or LAB in js/desktop.js. -->
+  <section class="win win--finder" data-win="finder" role="dialog" aria-labelledby="finder-title" hidden>
+    <div class="win-bar" data-drag>
+      <div class="lights"><a class="light light--close" href="#" aria-label="Close window"></a><span class="light light--min"></span><span class="light light--max"></span></div>
+      <h2 class="win-title" id="finder-title">Selected work</h2>
     </div>
-    <div class="folder-label">
-      <h2 id="folder-title">Selected work</h2>
-      <a class="folder-close" href="#">Close folder</a>
+    <div class="finder">
+      <nav class="finder-side" aria-label="Favorites">
+        <p>Favorites</p>
+        <a href="#work" data-side="work"><span aria-hidden="true">🖼️</span> Selected work</a>
+        <a href="#lab" data-side="lab"><span aria-hidden="true">🧪</span> Design lab</a>
+        <a href="#contact"><span aria-hidden="true">✉️</span> Contact</a>
+      </nav>
+      <div class="finder-main" data-finder></div>
     </div>
-    <ul class="files" data-files aria-label="Cases"></ul>
   </section>
 
-  <!-- Notes: a case study, opened from a file. -->
+  <!-- Notes: a case study, opened from the Finder. -->
   <section class="win win--notes" data-win="notes" role="dialog" aria-labelledby="notes-title" hidden>
     <div class="win-bar" data-drag>
       <div class="lights"><a class="light light--close" href="#work" aria-label="Close note"></a><span class="light light--min"></span><span class="light light--max"></span></div>
@@ -98,31 +103,6 @@
       <nav class="notes-list" aria-label="Cases" data-notes-list></nav>
       <div class="notes-page">
         <iframe data-note-frame title="Case study"></iframe>
-      </div>
-    </div>
-  </section>
-
-  <!-- Finder: the design lab. -->
-  <section class="win win--finder" data-win="lab" role="dialog" aria-labelledby="lab-title" hidden>
-    <div class="win-bar" data-drag>
-      <div class="lights"><a class="light light--close" href="#" aria-label="Close Design lab"></a><span class="light light--min"></span><span class="light light--max"></span></div>
-      <p class="win-title" id="lab-title">Design lab</p>
-    </div>
-    <div class="finder">
-      <nav class="finder-side" aria-label="Favorites">
-        <p>Favorites</p>
-        <a href="#lab" aria-current="page"><span aria-hidden="true">🧪</span> Design lab</a>
-        <a href="#work"><span aria-hidden="true">🖼️</span> Selected work</a>
-        <a href="#contact"><span aria-hidden="true">✉️</span> Contact</a>
-      </nav>
-      <div class="finder-main" data-lab>
-        <!-- Lab entries are rendered from LAB in js/desktop.js. With none, this empty state shows. -->
-        <div class="empty" data-lab-empty>
-          <span class="empty-icon" aria-hidden="true">🧪</span>
-          <p class="empty-title">The lab is being set up</p>
-          <p>Hobby projects, experiments and side builds will land here.</p>
-          <a class="btn" href="#work">Open Selected work</a>
-        </div>
       </div>
     </div>
   </section>
