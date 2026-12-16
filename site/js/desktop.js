@@ -3,8 +3,9 @@
    and #work/<slug> or #lab/<slug> (a case as a note, over the Finder list it was opened from).
    Links set the hash; one hashchange handler animates from the previous state to the next. */
 (() => {
-  // The four selected cases. Each opens its existing case page inside a note.
+  // The five selected cases. Each opens its existing case page inside a note.
   const CASES = [
+    { slug: 'fairec', title: 'Fairec Design System', what: 'One system for a hiring platform’s site and product', meta: 'Design system' },
     { slug: 'design-debt-ledger', title: 'Design Debt Ledger', what: 'Design debt, ranked and priced for roadmap planning', meta: 'Web app' },
     { slug: 'second-look', title: 'Second Look', what: 'Supervising an AI agent that decides B2B returns', meta: 'Web app' },
     { slug: 'steady', title: 'Steady', what: 'A training plan that bends around your week', meta: 'iOS app' },
