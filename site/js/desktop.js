@@ -12,6 +12,7 @@
   ];
   // Design lab: every case from madsbuciek.com, newest first. Each opens as a note too, from #lab/<slug>.
   const LAB = [
+    { slug: 'fairec', title: 'Fairec Design System', what: 'One system for a hiring platform’s site and product', meta: 'Design system' },
     { slug: 'design-debt-ledger', title: 'Design Debt Ledger', what: 'Design debt, ranked and priced for roadmap planning', meta: 'Web app' },
     { slug: 'second-look', title: 'Second Look', what: 'Supervising an AI agent that decides B2B returns', meta: 'Web app' },
     { slug: 'steady', title: 'Steady', what: 'A training plan that bends around your week', meta: 'iOS app' },
